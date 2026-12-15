@@ -2,6 +2,13 @@ using PocketArcade.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+#if UNITY_6000_0_OR_NEWER
+using PhysicsMat = UnityEngine.PhysicsMaterial;
+using PhysicsMatCombine = UnityEngine.PhysicsMaterialCombine;
+#else
+using PhysicsMat = UnityEngine.PhysicMaterial;
+using PhysicsMatCombine = UnityEngine.PhysicMaterialCombine;
+#endif
 
 namespace PocketArcade.Games.Pinball
 {
@@ -244,19 +251,24 @@ namespace PocketArcade.Games.Pinball
             _ballGo.transform.localScale = Vector3.one * 0.62f;
             _ballGo.GetComponent<Renderer>().material = MaterialHelper.CreateLit(new Color(0.90f, 0.94f, 1f), 0.95f, 0.85f);
 
-            PhysicMaterial ballPhys = new PhysicMaterial("PinballPhys")
+            PhysicsMat ballPhys = new PhysicsMat("PinballPhys")
             {
                 bounciness = 0.62f,
                 dynamicFriction = 0.04f,
                 staticFriction = 0.04f,
-                bounceCombine = PhysicMaterialCombine.Maximum
+                bounceCombine = PhysicsMatCombine.Maximum
             };
             _ballGo.GetComponent<SphereCollider>().material = ballPhys;
 
             _ballRb = _ballGo.AddComponent<Rigidbody>();
             _ballRb.mass = 1.0f;
+#if UNITY_6000_0_OR_NEWER
+            _ballRb.linearDamping = 0.05f;
+            _ballRb.angularDamping = 0.1f;
+#else
             _ballRb.drag = 0.05f;
             _ballRb.angularDrag = 0.1f;
+#endif
             _ballRb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             _ballRb.constraints = RigidbodyConstraints.FreezePositionY;
 
@@ -339,9 +351,19 @@ namespace PocketArcade.Games.Pinball
 
         public void FixedTick(float fixedDeltaTime)
         {
-            if (_ballRb != null && _ballRb.velocity.magnitude > 36f)
+            if (_ballRb != null)
             {
-                _ballRb.velocity = _ballRb.velocity.normalized * 36f;
+#if UNITY_6000_0_OR_NEWER
+                if (_ballRb.linearVelocity.magnitude > 36f)
+                {
+                    _ballRb.linearVelocity = _ballRb.linearVelocity.normalized * 36f;
+                }
+#else
+                if (_ballRb.velocity.magnitude > 36f)
+                {
+                    _ballRb.velocity = _ballRb.velocity.normalized * 36f;
+                }
+#endif
             }
         }
 

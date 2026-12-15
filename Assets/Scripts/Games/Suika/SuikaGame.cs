@@ -2,6 +2,13 @@ using System.Collections.Generic;
 using PocketArcade.Core;
 using UnityEngine;
 using UnityEngine.UI;
+#if UNITY_6000_0_OR_NEWER
+using PhysicsMat = UnityEngine.PhysicsMaterial;
+using PhysicsMatCombine = UnityEngine.PhysicsMaterialCombine;
+#else
+using PhysicsMat = UnityEngine.PhysicMaterial;
+using PhysicsMatCombine = UnityEngine.PhysicMaterialCombine;
+#endif
 
 namespace PocketArcade.Games.Suika
 {
@@ -32,7 +39,7 @@ namespace PocketArcade.Games.Suika
         private RectTransform _uiRoot;
 
         private readonly List<SuikaFruit> _activeFruits = new List<SuikaFruit>();
-        private PhysicMaterial _fruitPhysMat;
+        private PhysicsMat _fruitPhysMat;
 
         private GameObject _aimPreview;
         private GameObject _aimLine;
@@ -69,13 +76,13 @@ namespace PocketArcade.Games.Suika
             cam.transform.position = new Vector3(0f, 0.3f, -15.5f);
             cam.transform.rotation = Quaternion.Euler(2f, 0f, 0f);
 
-            _fruitPhysMat = new PhysicMaterial("FruitPhys")
+            _fruitPhysMat = new PhysicsMat("FruitPhys")
             {
                 bounciness = 0.18f,
                 dynamicFriction = 0.28f,
                 staticFriction = 0.32f,
-                bounceCombine = PhysicMaterialCombine.Average,
-                frictionCombine = PhysicMaterialCombine.Average
+                bounceCombine = PhysicsMatCombine.Average,
+                frictionCombine = PhysicsMatCombine.Average
             };
         }
 
@@ -222,8 +229,13 @@ namespace PocketArcade.Games.Suika
 
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.mass = def.Mass;
+#if UNITY_6000_0_OR_NEWER
+            rb.linearDamping = 0.25f;
+            rb.angularDamping = 0.6f;
+#else
             rb.drag = 0.25f;
             rb.angularDrag = 0.6f;
+#endif
             rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
             rb.constraints = RigidbodyConstraints.FreezePositionZ
                            | RigidbodyConstraints.FreezeRotationX

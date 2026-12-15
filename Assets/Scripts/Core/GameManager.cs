@@ -60,7 +60,11 @@ namespace PocketArcade.Core
             }
             ResetCameraToDefault();
 
+#if UNITY_6000_0_OR_NEWER
+            MainLight = FindFirstObjectByType<Light>();
+#else
             MainLight = FindObjectOfType<Light>();
+#endif
             if (MainLight == null)
             {
                 GameObject lightGo = new GameObject("Directional Light");

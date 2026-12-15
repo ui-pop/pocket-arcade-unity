@@ -13,7 +13,11 @@ namespace PocketArcade.Core
         {
             Application.targetFrameRate = 60;
 
+#if UNITY_6000_0_OR_NEWER
+            if (Object.FindFirstObjectByType<EventSystem>() == null)
+#else
             if (Object.FindObjectOfType<EventSystem>() == null)
+#endif
             {
                 GameObject esGo = new GameObject("EventSystem");
                 esGo.AddComponent<EventSystem>();

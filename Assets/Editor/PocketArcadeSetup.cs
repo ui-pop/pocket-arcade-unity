@@ -25,7 +25,11 @@ namespace PocketArcade.EditorTools
                 camGo.transform.position = new Vector3(0f, 1f, -10f);
             }
 
+#if UNITY_6000_0_OR_NEWER
+            if (Object.FindFirstObjectByType<Light>() == null)
+#else
             if (Object.FindObjectOfType<Light>() == null)
+#endif
             {
                 GameObject lightGo = new GameObject("Directional Light");
                 Light l = lightGo.AddComponent<Light>();
